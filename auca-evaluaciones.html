@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUCA · Evaluaciones Trimestrales · Robótica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink:#c4759e; --wine:#731842; --pink-lt:#f7e8f1; --pink-md:#e8c4d8;
+  --green:#16a34a; --red:#dc2626; --amber:#d97706;
+  --g50:#faf8f9; --g100:#f3eff1; --g200:#e8e0e4;
+  --g400:#9e8a93; --g600:#5c4a53; --g800:#2d1f26;
+  --r:14px; --sh:0 2px 14px rgba(115,24,66,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:var(--g100);color:var(--g800);min-height:100vh}
+
+/* HEADER */
+header{background:linear-gradient(135deg,var(--wine),var(--pink));color:#fff;padding:.9rem 1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:200;box-shadow:0 3px 16px rgba(115,24,66,.35)}
+.logo{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:#fff}
+.logo span{font-weight:400;opacity:.75;font-size:1rem;margin-left:.1rem}
+.hd-info h1{font-size:.92rem;font-weight:600;opacity:.95}
+.hd-info p{font-size:.72rem;opacity:.65;margin-top:.1rem;font-weight:400}
+.hd-left{display:flex;align-items:center;gap:1rem}
+.hd-divider{width:1px;height:32px;background:rgba(255,255,255,.25)}
+.btn-cfg{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:.45rem 1rem;border-radius:99px;cursor:pointer;font-size:.8rem;font-weight:600;transition:background .2s;font-family:'Poppins',sans-serif}
+.btn-cfg:hover{background:rgba(255,255,255,.28)}
+.api-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-left:.35rem;vertical-align:middle}
+.dot-ok{background:#86efac} .dot-no{background:#fca5a5}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(45,31,38,.6);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:var(--r);padding:1.75rem;max-width:500px;width:100%;box-shadow:0 24px 64px rgba(115,24,66,.25)}
+.modal h2{font-size:1.05rem;font-weight:700;color:var(--wine);margin-bottom:.75rem}
+.modal p{font-size:.84rem;color:var(--g600);line-height:1.6;margin-bottom:.75rem}
+.modal a{color:var(--pink);text-decoration:none}
+.modal a:hover{text-decoration:underline}
+.modal ol{padding-left:1.2rem;font-size:.84rem;color:var(--g600);line-height:1.8;margin-bottom:.75rem}
+.mfld{margin-bottom:.8rem}
+.mfld label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--g600);margin-bottom:.35rem}
+.mfld input{width:100%;padding:.55rem .8rem;border:1.5px solid var(--g200);border-radius:9px;font-size:.88rem;font-family:monospace}
+.mfld input:focus{outline:none;border-color:var(--pink)}
+.mactions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}
+
+/* LAYOUT */
+.app{max-width:1240px;margin:0 auto;padding:1.25rem 1rem;display:grid;grid-template-columns:420px 1fr;gap:1.25rem;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:1rem}
+.card:last-child{margin-bottom:0}
+.ch{padding:.85rem 1.2rem;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to right,#fff,var(--g50))}
+.ch h2{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--wine)}
+.cb{padding:1.1rem 1.2rem}
+
+/* FORM FIELDS */
+.fld{margin-bottom:.85rem}
+.fld:last-child{margin-bottom:0}
+.fld>label{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--g600);margin-bottom:.35rem}
+.fld input,.fld select,.fld textarea{width:100%;padding:.5rem .8rem;border:1.5px solid var(--g200);border-radius:9px;font-size:.88rem;color:var(--g800);background:var(--g50);font-family:'Poppins',sans-serif;transition:border .2s,box-shadow .2s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--pink);background:#fff;box-shadow:0 0 0 3px rgba(196,117,158,.15)}
+.fld textarea{resize:vertical;min-height:65px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* RATING BUTTONS */
+.sec-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--wine);margin:1rem 0 .5rem;padding-bottom:.3rem;border-bottom:2px solid var(--pink-lt)}
+.rating-group{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.25rem}
+.ri{display:flex;align-items:center;gap:.5rem}
+.ri-label{flex:1;font-size:.78rem;color:var(--g600);line-height:1.3}
+.stars{display:flex;gap:3px}
+.sb{width:27px;height:27px;border:1.5px solid var(--g200);background:#fff;border-radius:7px;cursor:pointer;font-size:.75rem;font-weight:700;color:var(--g400);display:flex;align-items:center;justify-content:center;transition:all .12s;font-family:'Poppins',sans-serif}
+.sb:hover,.sb.on{background:var(--pink);border-color:var(--pink);color:#fff}
+
+/* CHECKBOXES */
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .75rem;margin-top:.35rem}
+.ci{display:flex;align-items:center;gap:.35rem;font-size:.78rem;color:var(--g600);cursor:pointer;line-height:1.3}
+.ci input{accent-color:var(--pink);flex-shrink:0}
+
+/* BUTTONS */
+.btn{padding:.55rem 1.2rem;border-radius:99px;font-size:.83rem;font-weight:600;cursor:pointer;border:none;transition:all .18s;display:inline-flex;align-items:center;gap:.35rem;line-height:1;font-family:'Poppins',sans-serif}
+.btn-p{background:var(--pink);color:#fff} .btn-p:hover{background:var(--wine)}
+.btn-p:disabled{background:var(--g400);cursor:not-allowed}
+.btn-s{background:#fff;color:var(--pink);border:1.5px solid var(--pink)} .btn-s:hover{background:var(--pink-lt)}
+.btn-d{background:#fff;color:var(--red);border:1.5px solid #fecaca} .btn-d:hover{background:#fff5f5}
+.btn-g{background:var(--green);color:#fff} .btn-g:hover{background:#15803d}
+.btn-g:disabled{background:var(--g400);cursor:not-allowed}
+.btn-full{width:100%;justify-content:center;padding:.7rem}
+
+/* STUDENT LIST */
+.stu-list{display:flex;flex-direction:column;gap:.55rem}
+.sc{border:1.5px solid var(--g200);border-radius:10px;padding:.75rem .9rem;display:flex;align-items:center;gap:.65rem;transition:all .2s}
+.sc.done{border-color:#bbf7d0;background:#f0fdf4}
+.sc.running{border-color:var(--pink-md);background:var(--pink-lt)}
+.sc.err{border-color:#fecaca;background:#fff5f5}
+.sc-info{flex:1;min-width:0}
+.sc-name{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-status{font-size:.73rem;color:var(--g400);margin-top:.1rem}
+.sc.done .sc-status{color:var(--green)} .sc.running .sc-status{color:var(--wine)} .sc.err .sc-status{color:var(--red)}
+.sc-acts{display:flex;gap:.3rem;flex-shrink:0}
+
+/* RIGHT PANEL */
+.rp-top{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;position:sticky;top:70px;z-index:10;border-left:4px solid var(--pink)}
+.rp-count{font-size:.83rem;color:var(--g600);font-weight:600}
+.rp-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:3rem 1rem;color:var(--g400);background:#fff;border-radius:var(--r);box-shadow:var(--sh)}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.45}
+.empty p{font-size:.88rem;font-style:italic;line-height:1.6}
+
+/* EVAL CARDS */
+.ev-list{display:flex;flex-direction:column;gap:1rem}
+.ec{border:1px solid var(--pink-md);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 8px rgba(115,24,66,.07)}
+.ec-head{background:linear-gradient(to right,var(--wine),var(--pink));padding:.65rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.ec-head-name{font-weight:700;font-size:.92rem;color:#fff}
+.ec-acts{display:flex;gap:.35rem}
+.ec-body{padding:1rem}
+
+/* SPINNER */
+.spin{width:14px;height:14px;border:2px solid var(--pink-lt);border-top-color:var(--pink);border-radius:50%;animation:sp .75s linear infinite;display:inline-block;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:99px}
+.b-blue{background:var(--pink-lt);color:var(--wine)}
+.b-green{background:#dcfce7;color:#15803d}
+.b-amber{background:#fef3c7;color:#92400e}
+.b-red{background:#fee2e2;color:#991b1b}
+
+/* API WARNING */
+.warn{background:#fef9ec;border:1px solid #f6d860;border-radius:10px;padding:.65rem .9rem;font-size:.8rem;color:#7a5c00;margin-bottom:.85rem;line-height:1.5}
+
+/* EVAL TABLE (preview + print) */
+.ev-info{font-size:.82rem;margin-bottom:.75rem;display:grid;grid-template-columns:1fr 1fr;gap:.4rem .75rem;background:var(--g50);border-radius:9px;padding:.65rem .8rem}
+.ev-info span{color:var(--g400);font-size:.68rem;display:block;text-transform:uppercase;font-weight:600;letter-spacing:.05em}
+.ev-info strong{color:var(--g800);font-weight:700;font-size:.85rem}
+.ev-tbl{width:100%;border-collapse:collapse;font-size:.77rem;margin:.5rem 0 .75rem}
+.ev-tbl th,.ev-tbl td{border:1px solid var(--g200);padding:.3rem .45rem;text-align:center;line-height:1.3}
+.ev-tbl th{background:var(--pink-lt);font-weight:700;font-size:.7rem;color:var(--wine)}
+.ev-tbl td:first-child{text-align:left;max-width:260px}
+.ev-tbl .mk{color:var(--wine);font-weight:900;font-size:1rem}
+.obs-area{width:100%;border:1.5px dashed var(--pink-md);border-radius:9px;padding:.7rem .85rem;font-size:.86rem;line-height:1.8;font-family:'Poppins',sans-serif;color:var(--g800);background:var(--pink-lt);resize:vertical;min-height:90px;transition:border .2s,background .2s}
+.obs-area:focus{outline:none;border:1.5px solid var(--pink);background:#fff}
+.obs-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--g600);margin-bottom:.35rem;display:block}
+.section-sub{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--wine);margin:.6rem 0 .35rem;padding-bottom:.25rem;border-bottom:1.5px solid var(--pink-lt)}
+
+/* COPY FEEDBACK */
+.copied{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+
+/* PRINT */
+@media print{
+  header,.panel-left,.rp-top,.ec-acts,.obs-area,.section-sub+.obs-area{display:none!important}
+  .obs-print{display:block!important;font-size:.88rem;line-height:1.75;color:#000;margin-top:.4rem}
+  body{background:#fff;font-size:11pt}
+  .app{grid-template-columns:1fr;max-width:100%;padding:0;gap:0}
+  .rp{padding:0}
+  .ev-list{gap:0}
+  .ec{border:none;border-radius:0;page-break-inside:avoid;break-inside:avoid;border-bottom:2px solid #333;padding-bottom:1.2cm;margin-bottom:1.2cm}
+  .ec-head{background:none;border-bottom:2px solid #000;padding:.4rem 0;margin-bottom:.6rem}
+  .ec-head-name{font-size:1.1rem;color:#000}
+  .badge,.ec-acts{display:none!important}
+  .ec-body{padding:0}
+  .ev-info{font-size:9pt;margin-bottom:.5rem}
+  .ev-tbl{font-size:9pt}
+  .ev-tbl th,.ev-tbl td{border:1px solid #999;padding:.25rem .4rem}
+  .section-sub{font-size:9pt;border-bottom:1px solid #333;color:#000;margin:.5rem 0 .3rem}
+  .empty{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h2>⚙️ Configuración — Clave API de IA</h2>
+    <p>La app usa <strong>Groq</strong> para generar las evaluaciones — es <strong>completamente gratuito</strong>, sin tarjeta de crédito y funciona en España. Obtén tu clave en menos de 2 minutos:</p>
+    <ol>
+      <li>Ve a <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a></li>
+      <li>Crea una cuenta gratuita (puedes usar Google)</li>
+      <li>Haz clic en <strong>"Create API key"</strong></li>
+      <li>Copia la clave y pégala aquí abajo</li>
+    </ol>
+    <p>La clave se guarda solo en este navegador. El plan gratuito permite <strong>14.400 evaluaciones/día</strong>.</p>
+    <div class="mfld">
+      <label>Tu clave API de Groq</label>
+      <input type="password" id="apiKeyInput" placeholder="gsk_..." autocomplete="off" />
+    </div>
+    <div class="mactions">
+      <button class="btn btn-d" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-p" onclick="saveApiKey()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="hd-left">
+    <div class="logo">AUCA<span>demy</span></div>
+    <div class="hd-divider"></div>
+    <div class="hd-info">
+      <h1>Generador de Evaluaciones Trimestrales</h1>
+      <p>Robótica &nbsp;·&nbsp; Valencia</p>
+    </div>
+  </div>
+  <button class="btn-cfg" onclick="openModal()">
+    ⚙️ Configuración IA <span class="api-dot" id="apiDot"></span>
+  </button>
+</header>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- PANEL IZQUIERDO -->
+  <div class="panel-left">
+
+    <!-- Datos de sesión -->
+    <div class="card">
+      <div class="ch"><h2>Datos de la sesión</h2></div>
+      <div class="cb">
+        <div class="frow">
+          <div class="fld">
+            <label>Centro escolar</label>
+            <input type="text" id="s-colegio" placeholder="Ej: San Pedro Pascual" oninput="saveSession()" />
+          </div>
+          <div class="fld">
+            <label>Monitor/a</label>
+            <input type="text" id="s-monitor" placeholder="Ej: Pau Soriano" oninput="saveSession()" />
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fld">
+            <label>Periodo</label>
+            <select id="s-periodo" onchange="saveSession()">
+              <option>Primer Trimestre</option>
+              <option selected>Segundo Trimestre</option>
+              <option>Tercer Trimestre</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>Curso escolar</label>
+            <input type="text" id="s-curso" placeholder="Ej: 2025-2026" oninput="saveSession()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Añadir alumno -->
+    <div class="card">
+      <div class="ch">
+        <h2>Añadir alumno/a</h2>
+        <span class="badge b-blue" id="stu-count">0 alumnos</span>
+      </div>
+      <div class="cb">
+        <div id="api-warn" class="warn" style="display:none">
+          ⚠️ Sin clave API activa. Las evaluaciones se generarán con plantilla (sin IA). <a href="#" onclick="openModal();return false">Configura Groq</a> para textos únicos.
+        </div>
+
+        <div class="fld">
+          <label>Nombre del alumno/a *</label>
+          <input type="text" id="f-nombre" placeholder="Ej: María García" />
+        </div>
+
+        <div class="sec-title">Valoración del monitor/a (1–5)</div>
+        <div class="rating-group" id="rg-monitor"></div>
+
+        <div class="sec-title">Valoración de contenidos (1–5)</div>
+        <div class="rating-group" id="rg-contenidos"></div>
+
+        <div class="sec-title">Plataformas / herramientas destacadas</div>
+        <div class="chk-grid" id="chk-plataformas"></div>
+
+        <div class="sec-title">Aspectos a destacar</div>
+        <div class="chk-grid" id="chk-aspectos"></div>
+
+        <div class="fld" style="margin-top:.85rem">
+          <label>Nota libre del monitor (opcional)</label>
+          <textarea id="f-nota" placeholder="Cualquier detalle específico que quieras que aparezca en la evaluación..."></textarea>
+        </div>
+
+        <button class="btn btn-p btn-full" style="margin-top:.25rem" onclick="addStudent()">
+          + Añadir alumno
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista alumnos -->
+    <div class="card" id="stu-card" style="display:none">
+      <div class="ch">
+        <h2>Alumnos añadidos</h2>
+        <button class="btn btn-d" style="font-size:.75rem;padding:.3rem .6rem" onclick="clearAll()">Borrar todo</button>
+      </div>
+      <div class="cb">
+        <div class="stu-list" id="stu-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /panel-left -->
+
+  <!-- PANEL DERECHO -->
+  <div class="rp">
+
+    <div class="rp-top">
+      <span class="rp-count" id="rp-count">Sin evaluaciones aún</span>
+      <div class="rp-acts">
+        <button class="btn btn-g" id="btn-gen-all" onclick="generateAll()" disabled>
+          ▶ Generar todas
+        </button>
+        <button class="btn btn-s" onclick="window.print()">🖨️ Imprimir</button>
+      </div>
+    </div>
+
+    <div id="ev-container">
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <p>Añade alumnos en el panel izquierdo<br>y pulsa <strong>"Generar todas"</strong> para crear las evaluaciones.</p>
+      </div>
+    </div>
+
+  </div><!-- /rp -->
+
+</div><!-- /app -->
+
+<script>
+// ─── CONSTANTES ────────────────────────────────────────────────────────────────
+
+const CRITERIOS_MONITOR = [
+  'Asiste con regularidad',
+  'Muestra interés y respeto por la actividad',
+  'Se relaciona adecuadamente y respeta a sus compañeros/as',
+  'Colabora y respeta al monitor/a',
+  'En caso de ser necesario, lleva el material adecuado'
+];
+
+const CRITERIOS_CONTENIDOS = [
+  'Utiliza de forma progresiva las plataformas (Scratch, MakeCode, Tinkercad, etc.) para resolver retos.',
+  'Aplica el pensamiento lógico y el ensayo-error para mejorar sus creaciones.',
+  'Colabora activamente con el equipo, compartiendo responsabilidades y respetando opiniones.',
+  'Integra creatividad en sus proyectos (diseño, narrativa, estética, innovación).',
+  'Muestra autonomía creciente en el uso de robots y entornos de programación.'
+];
+
+const PLATAFORMAS = [
+  {id:'scratch',    label:'Scratch'},
+  {id:'makecode',   label:'MakeCode Arcade'},
+  {id:'tinkercad',  label:'Tinkercad'},
+  {id:'pixel_art',  label:'Pixel Art'},
+  {id:'toontastic', label:'Toontastic'},
+  {id:'ia',         label:'Inteligencia Artificial'},
+  {id:'microbit',   label:'micro:bit'},
+  {id:'mblock',     label:'mBlock'},
+  {id:'lego',       label:'LEGO WeDo'},
+];
+
+const ASPECTOS = [
+  {id:'participacion',  label:'Participación muy activa'},
+  {id:'creatividad',    label:'Creatividad destacada'},
+  {id:'comportamiento', label:'Comportamiento ejemplar'},
+  {id:'progreso',       label:'Progreso notable este trimestre'},
+  {id:'autonomia',      label:'Gran autonomía'},
+  {id:'equipo',         label:'Trabajo en equipo excelente'},
+  {id:'dificultades',   label:'Dificultades con el ordenador'},
+  {id:'distraccion',    label:'Se distrae con facilidad'},
+  {id:'timidez',        label:'Muestra timidez al participar'},
+  {id:'acompanamiento', label:'Necesita acompañamiento'},
+];
+
+// ─── ESTADO ────────────────────────────────────────────────────────────────────
+
+let state = {
+  students: [],
+  nextId: 1,
+  apiKey: localStorage.getItem('auca_key') || ''
+};
+
+// ratings temporales del formulario (antes de añadir alumno)
+let formRatings = {
+  monitor:    [4,4,4,4,4],
+  contenidos: [4,4,4,4,4]
+};
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildRatingGroups();
+  buildCheckboxes();
+  loadSession();
+  updateApiDot();
+  updateApiWarn();
+});
+
+function buildRatingGroups() {
+  const makeGroup = (criteria, section, container) => {
+    criteria.forEach((label, idx) => {
+      const row = document.createElement('div');
+      row.className = 'ri';
+      row.innerHTML = `<span class="ri-label">${label}</span>
+        <div class="stars" data-section="${section}" data-idx="${idx}">
+          ${[1,2,3,4,5].map(v => `<button class="sb${v === 4 ? ' on' : ''}" data-v="${v}">${v}</button>`).join('')}
+        </div>`;
+      container.appendChild(row);
+    });
+  };
+  makeGroup(CRITERIOS_MONITOR,    'monitor',    document.getElementById('rg-monitor'));
+  makeGroup(CRITERIOS_CONTENIDOS, 'contenidos', document.getElementById('rg-contenidos'));
+
+  // Event delegation para rating stars del formulario
+  document.querySelectorAll('.stars').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('.sb');
+      if (!btn) return;
+      const section = group.dataset.section;
+      const idx     = parseInt(group.dataset.idx);
+      const val     = parseInt(btn.dataset.v);
+      formRatings[section][idx] = val;
+      group.querySelectorAll('.sb').forEach(b => b.classList.toggle('on', parseInt(b.dataset.v) === val));
+    });
+  });
+}
+
+function buildCheckboxes() {
+  const mkGrid = (items, containerId) => {
+    const c = document.getElementById(containerId);
+    items.forEach(item => {
+      const lbl = document.createElement('label');
+      lbl.className = 'ci';
+      lbl.innerHTML = `<input type="checkbox" value="${item.id}"> ${item.label}`;
+      c.appendChild(lbl);
+    });
+  };
+  mkGrid(PLATAFORMAS, 'chk-plataformas');
+  mkGrid(ASPECTOS,    'chk-aspectos');
+}
+
+// ─── SESSION ───────────────────────────────────────────────────────────────────
+
+function saveSession() {
+  const s = getSession();
+  localStorage.setItem('auca_session', JSON.stringify(s));
+}
+
+function loadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('auca_session') || '{}');
+    if (s.colegio) document.getElementById('s-colegio').value = s.colegio;
+    if (s.monitor) document.getElementById('s-monitor').value = s.monitor;
+    if (s.periodo) document.getElementById('s-periodo').value = s.periodo;
+    if (s.curso)   document.getElementById('s-curso').value   = s.curso;
+  } catch(_) {}
+}
+
+function getSession() {
+  return {
+    colegio: document.getElementById('s-colegio').value.trim(),
+    monitor: document.getElementById('s-monitor').value.trim(),
+    periodo: document.getElementById('s-periodo').value,
+    curso:   document.getElementById('s-curso').value.trim(),
+  };
+}
+
+// ─── MODAL API KEY ─────────────────────────────────────────────────────────────
+
+function openModal() {
+  document.getElementById('apiKeyInput').value = state.apiKey;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('on');
+}
+function saveApiKey() {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  state.apiKey = k;
+  localStorage.setItem('auca_key', k);
+  updateApiDot();
+  updateApiWarn();
+  closeModal();
+}
+function updateApiDot() {
+  const dot = document.getElementById('apiDot');
+  dot.className = 'api-dot ' + (state.apiKey ? 'dot-ok' : 'dot-no');
+  dot.title = state.apiKey ? 'API Gemini activa' : 'Sin clave API';
+}
+function updateApiWarn() {
+  document.getElementById('api-warn').style.display = state.apiKey ? 'none' : '';
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+// ─── AÑADIR ALUMNO ─────────────────────────────────────────────────────────────
+
+function addStudent() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  if (!nombre) {
+    const inp = document.getElementById('f-nombre');
+    inp.style.borderColor = 'var(--red)';
+    inp.focus();
+    setTimeout(() => inp.style.borderColor = '', 2000);
+    return;
+  }
+
+  const plataformas = [...document.querySelectorAll('#chk-plataformas input:checked')].map(i => i.value);
+  const aspectos    = [...document.querySelectorAll('#chk-aspectos input:checked')].map(i => i.value);
+  const nota        = document.getElementById('f-nota').value.trim();
+
+  const student = {
+    id:           state.nextId++,
+    nombre,
+    mr:           [...formRatings.monitor],
+    cr:           [...formRatings.contenidos],
+    plataformas,
+    aspectos,
+    nota,
+    obs:          '',
+    status:       'pending'
+  };
+
+  state.students.push(student);
+  renderStudentList();
+  renderEvals();
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('f-nombre').value = '';
+  document.getElementById('f-nota').value   = '';
+  document.querySelectorAll('#chk-plataformas input, #chk-aspectos input').forEach(i => i.checked = false);
+  formRatings.monitor    = [4,4,4,4,4];
+  formRatings.contenidos = [4,4,4,4,4];
+  document.querySelectorAll('.stars').forEach(group => {
+    group.querySelectorAll('.sb').forEach(btn => {
+      btn.classList.toggle('on', parseInt(btn.dataset.v) === 4);
+    });
+  });
+}
+
+function removeStudent(id) {
+  state.students = state.students.filter(s => s.id !== id);
+  renderStudentList();
+  renderEvals();
+}
+
+function clearAll() {
+  if (!confirm('¿Borrar todos los alumnos y evaluaciones?')) return;
+  state.students = [];
+  renderStudentList();
+  renderEvals();
+}
+
+// ─── RENDER STUDENT LIST ───────────────────────────────────────────────────────
+
+function renderStudentList() {
+  const list = document.getElementById('stu-list');
+  const card = document.getElementById('stu-card');
+  const count = document.getElementById('stu-count');
+  const btnAll = document.getElementById('btn-gen-all');
+  const rpCount = document.getElementById('rp-count');
+
+  const n = state.students.length;
+  count.textContent = n === 1 ? '1 alumno' : `${n} alumnos`;
+  card.style.display = n === 0 ? 'none' : '';
+  btnAll.disabled = n === 0;
+
+  const done  = state.students.filter(s => s.status === 'done').length;
+  rpCount.textContent = n === 0 ? 'Sin evaluaciones aún' : `${done} de ${n} generadas`;
+
+  list.innerHTML = state.students.map(s => {
+    const statusText = {
+      pending:  'Pendiente de generar',
+      running:  'Generando con IA…',
+      done:     'Evaluación generada ✓',
+      err:      'Error al generar'
+    }[s.status];
+    return `<div class="sc ${s.status === 'done' ? 'done' : s.status === 'running' ? 'running' : s.status === 'err' ? 'err' : ''}">
+      ${s.status === 'running' ? '<div class="spin"></div>' : ''}
+      <div class="sc-info">
+        <div class="sc-name">${esc(s.nombre)}</div>
+        <div class="sc-status">${statusText}</div>
+      </div>
+      <div class="sc-acts">
+        <button class="btn btn-s" style="font-size:.75rem;padding:.3rem .55rem" onclick="generateOne(${s.id})" ${s.status==='running'?'disabled':''}>
+          ${s.status==='done'?'↺ Regenerar':'▶ Generar'}
+        </button>
+        <button class="btn btn-d" style="font-size:.75rem;padding:.3rem .55rem" onclick="removeStudent(${s.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER EVALUACIONES ───────────────────────────────────────────────────────
+
+function renderEvals() {
+  const container = document.getElementById('ev-container');
+  if (state.students.length === 0) {
+    container.innerHTML = `<div class="empty">
+      <div class="empty-icon">📋</div>
+      <p>Añade alumnos en el panel izquierdo<br>y pulsa <strong>"Generar todas"</strong> para crear las evaluaciones.</p>
+    </div>`;
+    return;
+  }
+
+  const session = getSession();
+  container.innerHTML = `<div class="ev-list">${state.students.map(s => renderEvalCard(s, session)).join('')}</div>`;
+
+  // Textarea sync
+  container.querySelectorAll('textarea.obs-area').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const id = parseInt(ta.dataset.id);
+      const st = state.students.find(s => s.id === id);
+      if (st) st.obs = ta.value;
+    });
+  });
+}
+
+function renderEvalCard(s, session) {
+  const makeTable = (criterios, ratings) => {
+    const head = '<tr><th style="text-align:left;min-width:180px">Criterio</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>';
+    const rows = criterios.map((c, i) => {
+      const r = ratings[i] || 4;
+      const cells = [1,2,3,4,5].map(v => `<td>${v === r ? '<span class="mk">✗</span>' : ''}</td>`).join('');
+      return `<tr><td>${esc(c)}</td>${cells}</tr>`;
+    }).join('');
+    return `<table class="ev-tbl"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  };
+
+  const obsContent = s.status === 'running'
+    ? `<div style="display:flex;align-items:center;gap:.6rem;color:var(--blue);font-size:.85rem;padding:.5rem 0"><div class="spin"></div> Generando evaluación con IA…</div>`
+    : s.status === 'done' || s.status === 'err'
+    ? `<textarea class="obs-area" data-id="${s.id}" placeholder="La evaluación aparecerá aquí…">${esc(s.obs)}</textarea>`
+    : `<div style="color:var(--g400);font-size:.84rem;font-style:italic;padding:.4rem 0">Pulsa "▶ Generar" para crear la evaluación con IA.</div>`;
+
+  const badgeStatus = {
+    pending: '<span class="badge b-amber">Pendiente</span>',
+    running: '<span class="badge b-blue">Generando…</span>',
+    done:    '<span class="badge b-green">Listo</span>',
+    err:     '<span class="badge b-red">Error</span>',
+  }[s.status];
+
+  return `<div class="ec" id="ec-${s.id}">
+    <div class="ec-head">
+      <span class="ec-head-name">${esc(s.nombre)}</span>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        ${badgeStatus}
+        <div class="ec-acts">
+          <button class="btn btn-s" style="font-size:.72rem;padding:.25rem .5rem" onclick="copyObs(${s.id}, this)">📋 Copiar</button>
+          <button class="btn btn-s" style="font-size:.72rem;padding:.25rem .5rem" onclick="generateOne(${s.id})">↺ IA</button>
+        </div>
+      </div>
+    </div>
+    <div class="ec-body">
+      <div class="ev-info">
+        <div><span>Extraescolar</span><strong>Robótica</strong></div>
+        <div><span>Centro escolar</span><strong>${esc(session.colegio || '—')}</strong></div>
+        <div><span>Periodo</span><strong>${esc(session.periodo)}</strong></div>
+        <div><span>Monitor/a</span><strong>${esc(session.monitor || '—')}</strong></div>
+      </div>
+      <div class="section-sub">Valoración del monitor/a</div>
+      ${makeTable(CRITERIOS_MONITOR, s.mr)}
+      <div class="section-sub">Valoración de los contenidos adquiridos</div>
+      ${makeTable(CRITERIOS_CONTENIDOS, s.cr)}
+      <div class="section-sub">Observaciones</div>
+      ${obsContent}
+      ${s.status === 'done' ? `<div class="obs-print" style="display:none">${esc(s.obs)}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+// ─── GENERAR ───────────────────────────────────────────────────────────────────
+
+async function generateOne(id) {
+  const s = state.students.find(st => st.id === id);
+  if (!s || s.status === 'running') return;
+
+  s.status = 'running';
+  renderStudentList();
+  updateEvalCard(s);
+
+  try {
+    const session = getSession();
+    if (state.apiKey) {
+      s.obs = await callGemini(buildPrompt(s, session), state.apiKey);
+    } else {
+      await sleep(400);
+      s.obs = generateFallback(s);
+    }
+    s.status = 'done';
+  } catch(err) {
+    s.status = 'err';
+    s.obs = '⚠️ Error al generar: ' + err.message;
+  }
+
+  renderStudentList();
+  updateEvalCard(s);
+}
+
+async function generateAll() {
+  const pending = state.students.filter(s => s.status !== 'running');
+  for (const s of pending) {
+    await generateOne(s.id);
+    await sleep(300); // pequeña pausa entre llamadas
+  }
+}
+
+function updateEvalCard(s) {
+  const session = getSession();
+  const card = document.getElementById(`ec-${s.id}`);
+  if (card) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderEvalCard(s, session);
+    card.replaceWith(tmp.firstElementChild);
+
+    // Reactivar textarea sync
+    const newCard = document.getElementById(`ec-${s.id}`);
+    if (newCard) {
+      newCard.querySelectorAll('textarea.obs-area').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const st = state.students.find(x => x.id === parseInt(ta.dataset.id));
+          if (st) st.obs = ta.value;
+        });
+      });
+    }
+  } else {
+    renderEvals();
+  }
+  renderStudentList();
+}
+
+// ─── GROQ API ─────────────────────────────────────────────────────────────────
+
+async function callGemini(prompt, apiKey) {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      messages: [{role: 'user', content: prompt}],
+      temperature: 0.92,
+      max_tokens: 600
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const text = data.choices?.[0]?.message?.content;
+  if (!text) throw new Error('Respuesta vacía de la API');
+  return text.trim();
+}
+
+function buildPrompt(s, session) {
+  const plats  = s.plataformas.map(p => PLATAFORMAS.find(x => x.id === p)?.label).filter(Boolean);
+  const asps   = s.aspectos.map(a => ASPECTOS.find(x => x.id === a)?.label).filter(Boolean);
+  const mr = CRITERIOS_MONITOR.map((c,i) => `  - ${c}: ${s.mr[i]}/5`).join('\n');
+  const cr = CRITERIOS_CONTENIDOS.map((c,i) => `  - ${c}: ${s.cr[i]}/5`).join('\n');
+
+  return `Eres el redactor de evaluaciones trimestrales de AUCA, empresa de extraescolares de Valencia.
+
+Escribe el párrafo de OBSERVACIONES de la evaluación de robótica de ${s.nombre} (${session.periodo}${session.curso ? ', curso '+session.curso : ''}).
+
+DATOS:
+Valoración del monitor:
+${mr}
+
+Valoración de contenidos:
+${cr}
+${plats.length ? '\nHerramientas/plataformas destacadas: '+plats.join(', ') : ''}
+${asps.length  ? '\nAspectos comportamentales: '+asps.join(', ')             : ''}
+${s.nota       ? '\nNota del monitor: '+s.nota                               : ''}
+
+INSTRUCCIONES ESTRICTAS:
+- Redacta DOS párrafos de entre 150 y 180 palabras en total
+- Primer párrafo: actitud general, participación y comportamiento en el grupo
+- Segundo párrafo: contenidos trabajados, herramientas concretas utilizadas y evolución observada; cierra con una frase de valoración final positiva
+- Tono positivo, personal y cercano; nunca frío ni genérico
+- Si las valoraciones son bajas, usa lenguaje constructivo y de mejora progresiva ("está trabajando en…", "va ganando confianza…")
+- Menciona herramientas concretas (Scratch, MakeCode, Tinkercad…) si se han indicado plataformas
+- Varía el inicio: no empieces siempre con el nombre del alumno
+- Cada evaluación debe ser única y diferente a las demás del mismo grupo
+- Solo español; sin comillas, sin listas, sin explicaciones adicionales
+- Responde ÚNICAMENTE con los dos párrafos`;
+}
+
+// ─── FALLBACK SIN IA ───────────────────────────────────────────────────────────
+
+function generateFallback(s) {
+  const n = s.nombre;
+  const seed = n.split('').reduce((a,c) => a + c.charCodeAt(0), 0);
+  const pick = (arr, offset=0) => arr[(seed + offset) % arr.length];
+
+  const avgMr = s.mr.reduce((a,b)=>a+b,0) / s.mr.length;
+  const avgCr = s.cr.reduce((a,b)=>a+b,0) / s.cr.length;
+
+  const inits = avgMr >= 4.5
+    ? [`${n} destaca por su actitud ejemplar este trimestre.`, `Este trimestre ${n} ha brillado con luz propia.`]
+    : avgMr >= 3.5
+    ? [`${n} ha mostrado una evolución positiva este trimestre.`, `Durante este trimestre ${n} ha demostrado compromiso.`]
+    : [`${n} ha ido avanzando de forma progresiva durante el trimestre.`, `A lo largo de este trimestre ${n} ha mostrado mejoras notables.`];
+
+  const medios = avgCr >= 4.5
+    ? ['Trabaja con gran autonomía y creatividad en todos los proyectos de robótica, destacando especialmente en programación por bloques.',
+       'Se desenvuelve con soltura en las plataformas digitales y aporta ideas creativas a cada reto planteado.']
+    : avgCr >= 3.5
+    ? ['Progresa adecuadamente en el uso de las herramientas de robótica y programación, afrontando cada reto con buena disposición.',
+       'Avanza de forma constante en las actividades de programación y robótica, mostrando cada vez mayor seguridad.']
+    : ['Está desarrollando las habilidades necesarias para las actividades de robótica, mostrando avances con el acompañamiento del monitor.',
+       'Aunque está en proceso de afianzar los contenidos, demuestra interés y ganas de mejorar en cada sesión.'];
+
+  const finales = s.aspectos.includes('comportamiento')
+    ? ['Su comportamiento y actitud son un ejemplo para el grupo.', 'Contribuye muy positivamente al ambiente del grupo.']
+    : s.aspectos.includes('creatividad')
+    ? ['Destaca especialmente por su creatividad e imaginación en los proyectos.', 'Su capacidad creativa enriquece cada proyecto que desarrolla.']
+    : ['Su actitud es positiva y su evolución durante el trimestre ha sido satisfactoria.', 'El esfuerzo y la constancia le permiten avanzar de forma continua.'];
+
+  const plats = s.plataformas.map(p => PLATAFORMAS.find(x=>x.id===p)?.label).filter(Boolean);
+  const platText = plats.length
+    ? ` En ${plats.length === 1 ? plats[0] : plats.slice(0,-1).join(', ')+' y '+plats.at(-1)} muestra especial interés.`
+    : '';
+
+  return `${pick(inits)} ${pick(medios,1)}${platText} ${pick(finales,2)}`;
+}
+
+// ─── COPIAR OBSERVACIÓN ────────────────────────────────────────────────────────
+
+function copyObs(id, btn) {
+  const s = state.students.find(x => x.id === id);
+  if (!s || !s.obs) return;
+  navigator.clipboard.writeText(s.obs).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copiar';
+      btn.classList.remove('copied');
+    }, 2200);
+  });
+}
+
+// ─── UTILS ─────────────────────────────────────────────────────────────────────
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+</script>
+</body>
+</html>
